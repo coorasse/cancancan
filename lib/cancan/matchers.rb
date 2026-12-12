@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-rspec_module = defined?(RSpec::Core) ? 'RSpec' : 'Spec' # RSpec 1 compatability
+rspec_module = defined?(RSpec::Core) ? 'RSpec' : 'Spec' # RSpec 1 compatibility
 
 if rspec_module == 'RSpec'
   require 'rspec/core'
