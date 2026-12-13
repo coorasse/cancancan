@@ -368,6 +368,15 @@ describe CanCan::Ability do
     expect(@ability.can?(:read, 4..40)).to be(false)
   end
 
+  it 'allows an array mixing values and ranges in conditions hash' do
+    # Matches `accessible_by`, since ActiveRecord expands `where(begin: [1, 5..10])`
+    # into `begin = 1 OR begin BETWEEN 5 AND 10`.
+    @ability.can :read, Range, begin: [1, 5..10]
+    expect(@ability.can?(:read, 1..2)).to be(true)   # 1 matches the scalar
+    expect(@ability.can?(:read, 7..20)).to be(true)  # 7 is covered by 5..10
+    expect(@ability.can?(:read, 3..4)).to be(false)  # 3 matches neither
+  end
+
   it 'allows a range of time in conditions hash' do
     @ability.can :read, Range, begin: 1.day.from_now..3.days.from_now
     expect(@ability.can?(:read, 1.day.from_now..10.days.from_now)).to be(true)
