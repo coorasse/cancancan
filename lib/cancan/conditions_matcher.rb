@@ -94,7 +94,7 @@ module CanCan
       case value
       when Hash then hash_condition_match?(attribute, value)
       when Range then value.cover?(attribute)
-      when Enumerable then value.any? { |element| value_match?(attribute, element) }
+      when Enumerable then value.any? { |element| condition_match?(attribute, element) }
       else value_match?(attribute, value)
       end
     end

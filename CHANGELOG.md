@@ -1,5 +1,6 @@
 ## 3.7.0
 
+* Match a range nested in an array of condition values in `can?`, as `accessible_by` already did: `can :read, Post, priority: [1, 5..10]` now allows a post whose priority is `7`, consistent with the `priority = 1 OR priority BETWEEN 5 AND 10` query that Active Record builds. ([@amalsaidov][])
 * Merge the `ControllerResourceLoader`, `ControllerResourceBuilder`, `ControllerResourceFinder`, `ControllerResourceNameFinder` and `ControllerResourceSanitizer` modules into `CanCan::ControllerResource`, and call the params method of the controller only once per request: it was called once more for every attribute set by the conditions of the ability. **WARNING**: the five modules no longer exist; override their methods in a subclass of `CanCan::ControllerResource` instead. ([@coorasse][])
 * Expand the actions again after `alias_action`, `clear_aliased_actions` and `merge`: `can?` kept using the aliases expanded by a previous check, so `clear_aliased_actions` did not remove `can :read` from `can?(:index, Model)`. ([@coorasse][])
 * Raise an error when an action is aliased to `:manage`, which granted every action, or to itself, which looped forever. ([@coorasse][])
@@ -772,3 +773,4 @@ Please read the [guide on migrating from CanCanCan 2.x to 3.0](https://github.co
 [@0llirocks]: https://github.com/0llirocks
 [@kevinluo201]: https://github.com/kevinluo201
 [@jtagle2]: https://github.com/jtagle2
+[@amalsaidov]: https://github.com/amalsaidov
