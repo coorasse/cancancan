@@ -1,3 +1,7 @@
+## Unreleased
+
+* [#942](https://github.com/CanCanCommunity/cancancan/issues/942): Add `Ability#explain(action, subject)`, which returns the rule that decides `can?` and the file and line where it is defined, or nil when no rule matches. ([@A-RYAN-1][])
+
 ## 3.7.1
 
 * [#939](https://github.com/CanCanCommunity/cancancan/issues/939): Do not match a record of another model with the same id in `can?` when the value of a condition is a relation, as `accessible_by` already did: with a polymorphic association, `can :read, Document, owner: Introduction.where(client: user)` allowed a document owned by a record of another model with the id of an allowed introduction. ([@manuelmeurer][])
@@ -777,3 +781,4 @@ Please read the [guide on migrating from CanCanCan 2.x to 3.0](https://github.co
 [@0llirocks]: https://github.com/0llirocks
 [@kevinluo201]: https://github.com/kevinluo201
 [@jtagle2]: https://github.com/jtagle2
+[@A-RYAN-1]: https://github.com/A-RYAN-1

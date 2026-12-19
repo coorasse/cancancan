@@ -3,6 +3,7 @@
 require_relative 'conditions_matcher.rb'
 require_relative 'class_matcher.rb'
 require_relative 'relevant.rb'
+require_relative 'rule_explanation.rb'
 
 module CanCan
   # This class is used internally and should only be called through Ability.
@@ -11,6 +12,7 @@ module CanCan
   class Rule # :nodoc:
     include ConditionsMatcher
     include Relevant
+    include RuleExplanation
     include ParameterValidators
     attr_reader :base_behavior, :subjects, :actions, :conditions, :attributes, :block
     attr_writer :expanded_actions, :conditions

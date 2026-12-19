@@ -20,6 +20,16 @@ Note: this assumes that the model instance is being loaded properly. If you are 
 ability.can?(:create, Project)
 ```
 
+## Finding the Rule That Decides
+
+When `can?` returns a result you did not expect, `explain` takes the same arguments and returns the rule that decided it, with the file and line where the rule is defined. It returns `nil` when no rule matches, which means access is denied by default.
+
+```ruby
+ability.can?(:read, post) # => false
+ability.explain(:read, post)
+# => "cannot :read, Post, {:state=>\"draft\"} (app/models/ability.rb:14)"
+```
+
 ## Debugging `index` Action
 
 ```ruby
