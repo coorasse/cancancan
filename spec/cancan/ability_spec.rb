@@ -964,4 +964,39 @@ describe CanCan::Ability do
       expect(@ability.can?(:read, 2 => Symbol)).to be(true)
     end
   end
+
+  describe '#explain' do
+    it 'returns nil when no rule matches' do
+      expect(@ability.explain(:read, 3)).to be_nil
+    end
+
+    it 'describes the rule that grants access and where it is defined' do
+      line = __LINE__ + 1
+      @ability.can :read, Integer
+      expect(@ability.explain(:read, 3)).to match(/\Acan :read, Integer \(.*ability_spec\.rb:#{line}\)\z/)
+    end
+
+    it 'describes the cannot rule that denies access, with its conditions' do
+      @ability.can :read, Range
+      line = __LINE__ + 1
+      @ability.cannot :read, Range, begin: 5
+      explanation = @ability.explain(:read, 5..6)
+      expect(explanation).to start_with('cannot :read, Range, ')
+      expect(explanation).to include('begin')
+      expect(explanation).to match(/ability_spec\.rb:#{line}\)\z/)
+      expect(@ability.explain(:read, 1..2)).to start_with('can :read, Range')
+    end
+
+    it 'mentions a block' do
+      @ability.can(:read, Integer) { |number| number > 1 }
+      expect(@ability.explain(:read, 3)).to match(/\Acan :read, Integer do \.\.\. end \(/)
+    end
+
+    it 'accepts the action as a string and follows the decision of can?' do
+      @ability.can :read, Integer
+      @ability.cannot :read, Integer
+      expect(@ability.can?(:read, 3)).to be(false)
+      expect(@ability.explain('read', 3)).to start_with('cannot :read, Integer')
+    end
+  end
 end

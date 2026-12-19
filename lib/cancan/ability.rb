@@ -2,6 +2,7 @@
 
 require_relative 'ability/rules.rb'
 require_relative 'ability/actions.rb'
+require_relative 'ability/explanation.rb'
 require_relative 'unauthorized_message_resolver.rb'
 require_relative 'ability/strong_parameter_support'
 
@@ -24,6 +25,7 @@ module CanCan
   module Ability
     include CanCan::Ability::Rules
     include CanCan::Ability::Actions
+    include CanCan::Ability::Explanation
     include CanCan::UnauthorizedMessageResolver
     include StrongParameterSupport
 
@@ -142,7 +144,7 @@ module CanCan
     #   end
     #
     def can(action = nil, subject = nil, *attributes_and_conditions, &block)
-      add_rule(Rule.new(true, action, subject, *attributes_and_conditions, &block))
+      add_rule(build_rule(true, action, subject, attributes_and_conditions, block))
     end
 
     # Defines an ability which cannot be done. Accepts the same arguments as "can".
@@ -158,7 +160,7 @@ module CanCan
     #   end
     #
     def cannot(action = nil, subject = nil, *attributes_and_conditions, &block)
-      add_rule(Rule.new(false, action, subject, *attributes_and_conditions, &block))
+      add_rule(build_rule(false, action, subject, attributes_and_conditions, block))
     end
 
     # User shouldn't specify targets with names of real actions or it will cause Seg fault
