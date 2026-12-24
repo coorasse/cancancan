@@ -74,10 +74,11 @@ module CanCan
     # Also see the RSpec Matchers to aid in testing.
     def can?(action, subject, attribute = nil, *extra_args)
       action = action.to_sym if action.is_a?(String)
-      results = extract_subjects(subject).lazy.map do |a_subject|
-        subject_can?(action, a_subject, attribute, *extra_args)
+      if subject.is_a?(Hash) && subject.key?(:any)
+        any_subject_can?(action, subject[:any], attribute, *extra_args)
+      else
+        subject_can?(action, subject, attribute, *extra_args) || false
       end
-      results.reject(&:nil?).first || false
     end
 
     # Convenience method which works the same as "can?" but returns the opposite value.

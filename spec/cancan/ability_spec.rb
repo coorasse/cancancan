@@ -964,4 +964,27 @@ describe CanCan::Ability do
       expect(@ability.can?(:read, 2 => Symbol)).to be(true)
     end
   end
+
+  describe 'rule index cache invalidation' do
+    it 'invalidates cached ancestor positions when adding rules or merging abilities' do
+      expect(@ability.can?(:read, :stats)).to be(false)
+      expect(@ability.can?(:read, String)).to be(false)
+
+      @ability.can :read, Symbol
+      expect(@ability.can?(:read, :stats)).to be(true)
+
+      other = Object.new
+      other.extend(CanCan::Ability)
+      other.can :read, Object
+      @ability.merge(other)
+      expect(@ability.can?(:read, String)).to be(true)
+    end
+
+    it 'short-circuits on cannot in { any: [...] } subject checks' do
+      @ability.cannot :read, :first
+      @ability.can :read, :second
+      expect(@ability.can?(:read, any: %i[first second])).to be(false)
+      expect(@ability.can?(:read, any: %i[unmatched second])).to be(true)
+    end
+  end
 end
