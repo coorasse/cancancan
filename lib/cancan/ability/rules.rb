@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
+require_relative 'rules_index'
+
 module CanCan
   module Ability
     module Rules
+      include RulesIndex
+
       protected
 
       # Must be protected as an ability can merge with other abilities.
@@ -20,6 +24,7 @@ module CanCan
 
       def add_rule_to_index(rule, position)
         @rules_index ||= {}
+        @ancestor_positions_cache = nil
 
         subjects = rule.subjects.compact
         subjects << :all if subjects.empty?
@@ -48,25 +53,23 @@ module CanCan
       end
 
       def possible_relevant_rules(subject)
-        if subject.is_a?(Hash)
-          rules
-        else
-          positions = @rules_index.values_at(subject, *alternative_subjects(subject))
-          positions.compact!
-          positions.flatten!
-          positions.sort!
-          positions.map { |i| @rules[i] }
-        end
+        return rules if subject.is_a?(Hash)
+
+        positions = positions_for_subject(subject)
+        return [] if positions.empty?
+
+        positions.map { |i| @rules[i] }
       end
 
       # Returns nil when no rule matches. A class that uses single table inheritance is checked together with
       # its subclasses, each one with the rules of its own ancestors: the check passes when any of them passes,
       # which is also when `accessible_by` can return records.
       def subject_can?(action, subject, attribute, *extra_args)
-        results = sti_classes(subject).map do |klass|
-          matching_rule(action, klass, attribute, *extra_args)&.base_behavior
+        if active_record_class?(subject)
+          evaluate_sti_subject(action, subject, attribute, *extra_args)
+        else
+          matching_rule(action, subject, attribute, *extra_args)&.base_behavior
         end
-        results.compact.empty? ? nil : results.any?
       end
 
       def matching_rule(action, subject, attribute, *extra_args)
@@ -83,7 +86,7 @@ module CanCan
 
       def relevant_rules_for_match(action, subject)
         rules = relevant_rules(action, subject)
-        rules = rules.reject { |rule| rule.only_for_subclasses_of?(subject) } if subject.is_a?(Class)
+        rules.reject! { |rule| rule.only_for_subclasses_of?(subject) } if subject.is_a?(Class)
         rules.each do |rule|
           next unless rule.only_raw_sql?
 
