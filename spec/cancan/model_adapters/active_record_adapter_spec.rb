@@ -1136,6 +1136,26 @@ RSpec.describe CanCan::ModelAdapters::ActiveRecordAdapter do
     end
   end
 
+  describe '#attributes_for' do
+    it 'does not include a condition whose value is an ActiveRecord relation' do
+      @ability.can :create, Article, project: Project.where(name: 'visible'), priority: 1
+
+      expect(@ability.attributes_for(:create, Article)).to eq(priority: 1)
+    end
+
+    it 'does not assign a relation to the resource built by the controller' do
+      project = Project.create!(name: 'visible')
+      @ability.can :create, Article, project: Project.where(name: 'visible')
+      params = HashWithIndifferentAccess.new(controller: 'articles', action: 'create',
+                                             article: { project_id: project.id })
+      controller = double(params: params, current_ability: @ability, class: double(cancan_skipper: { load: {} }))
+
+      CanCan::ControllerResource.new(controller).load_resource
+
+      expect(controller.instance_variable_get(:@article).project).to eq(project)
+    end
+  end
+
   context 'with namespaced models' do
     before :each do
       ActiveRecord::Schema.define do
