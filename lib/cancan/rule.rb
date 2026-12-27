@@ -88,6 +88,8 @@ module CanCan
       attributes = {}
       if @conditions.is_a? Hash
         @conditions.each do |key, value|
+          next if defined?(ActiveRecord) && value.is_a?(ActiveRecord::Relation)
+
           attributes[key] = value unless [Array, Range, Hash].include? value.class
         end
       end
